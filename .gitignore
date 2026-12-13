@@ -1,0 +1,15 @@
+# Local game exports, observations, and decoder builds
+/data/
+/tools/
+/current_map.png
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local credentials and temporary files
+.env
+.env.*
+*.tmp

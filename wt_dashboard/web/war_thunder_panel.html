@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战雷 · 飞行仪表盘</title>
+<style>
+ :root{color-scheme:dark;--ink:#d7e1e6;--muted:#83949c;--amber:#e8bd6a;--line:#354149}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0b1013;color:var(--ink);font:14px "Microsoft YaHei",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#181f23;border-bottom:1px solid var(--line);min-width:0}h1{font-size:clamp(13px,2vw,18px);margin:0;letter-spacing:1px;white-space:nowrap}.status{display:flex;gap:6px;align-items:center;color:var(--amber);font-size:clamp(10px,1.5vw,13px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status:before{content:'';flex:0 0 8px;height:8px;border-radius:50%;background:currentColor}.status.live{color:#89d5a0}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:8px;padding:8px;min-height:0;min-width:0;max-width:1920px;width:100%;margin:auto;height:100%}.panel{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;padding:8px;background:linear-gradient(135deg,#292f33,#161d21);border:1px solid #40484c;border-radius:8px}h2{flex:none;font-size:clamp(10px,1.4vw,13px);color:#bbc6ca;margin:0;letter-spacing:1px}.gauges{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px}.gauge{display:block;width:100%;height:100%;min-width:0;min-height:0}.map{display:block;min-height:0;min-width:0;width:100%;height:0;flex:1;background:#11191e;border:1px solid #4a555b;border-radius:4px}.map-label{flex:none;display:flex;justify-content:space-between;gap:5px;font-size:clamp(9px,1.2vw,12px);color:var(--muted)}
+.readouts{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.readout{background:#0e1519;border:1px solid #303b41;padding:3px 5px;border-radius:4px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:4px}.readout label{font-size:clamp(9px,1.25vw,12px);color:var(--muted);grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.readout strong{font:600 clamp(11px,1.8vw,18px) Consolas,monospace;color:#e9e2ca;overflow:hidden;white-space:nowrap}.readout small{font-size:clamp(8px,1.1vw,11px);color:var(--muted);white-space:nowrap}footer{padding:3px 10px;color:#83949c;font-size:clamp(9px,1.15vw,11px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-aspect-ratio: 1/1){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)}.panel{padding:5px;gap:4px}.readout{padding:1px 4px}.readouts{gap:3px}}
+@media(max-height:450px){header{padding:4px 8px}.panel{padding:4px;gap:3px}main{padding:4px;gap:4px}.readout{padding:1px 3px}.readouts{gap:2px}footer{display:none}}
+ .legend{display:flex;gap:9px;flex-wrap:wrap;font-size:clamp(9px,1.2vw,12px);color:var(--muted);flex:none}.legend span{white-space:nowrap}.legend b{font-weight:700}.weapon-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none}.weapon-panel .readout strong{font-size:clamp(10px,1.5vw,15px)}
+ [hidden]{display:none!important}.tabs{display:flex;gap:4px;flex:none}.tabs button{font:inherit;font-size:clamp(10px,1.3vw,13px);padding:4px 8px;color:#aebfc5;background:#202a2f;border:1px solid #405058;border-radius:4px;cursor:pointer;white-space:nowrap}.tabs button[aria-selected=true]{background:#34454b;color:#f1e2b9;border-color:#8d805e}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:stretch;overflow:auto}.detail-panel{overflow:auto;min-height:0}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start}.detail-item{background:#10181c;border:1px solid #344047;border-radius:5px;padding:7px 9px;min-width:0}.detail-item label{display:block;color:#9db0b8;font-size:12px}.detail-item strong{display:block;color:#efe5cb;font:600 18px Consolas,monospace;overflow-wrap:anywhere;margin-top:3px}.detail-item small{color:#81949d;font-size:10px}.engine-wrap{display:grid;gap:8px;align-content:start}.engine-card{border:1px solid #45545c;border-radius:6px;padding:8px;background:#182126}.engine-card h3{font-size:13px;margin:0 0 5px;color:#ccb98a}.engine-card .detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lamp-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.lamp{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}.lamp:before{content:'';width:12px;height:12px;border-radius:50%;background:#3b4449;border:1px solid #60737a}.lamp.on:before{background:#70d28e;box-shadow:0 0 9px #70d28e}.lamp.unknown:before{background:#242a2d}.event-list{display:grid;gap:5px;overflow:auto;min-height:0;align-content:start}.event-item{font-size:12px;color:#cdd9df;padding:7px;border-bottom:1px solid #344047;overflow-wrap:anywhere}.objective-list{white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui;color:#c4d3d9;margin:4px 0;overflow:auto}.summary-text{font-size:12px;color:#b0c4ca;margin:0 0 6px}
+ @media(max-width:700px){header{flex-wrap:wrap;gap:4px}.tabs{order:3;width:100%}.tabs button{flex:1}.details{grid-template-columns:1fr;grid-template-rows:auto;align-content:start}.detail-panel{overflow:visible}.detail-item strong{font-size:15px}.engine-card .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ .terrain-view{display:flex;flex-direction:column;gap:7px;min-height:0}.terrain-frame{flex:1;min-height:0;width:100%;border:1px solid #405058;border-radius:6px;background:#101a23}.terrain-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;justify-content:space-between;align-items:center}.terrain-meta strong{color:#e9e2ca}.terrain-meta button{background:#24353e;color:#e4eaf0;border:1px solid #52616b;border-radius:4px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+ .map-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}.map-heading button{color:#e4eaf0;background:#24343c;border:1px solid #52616b;border-radius:4px;padding:3px 7px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
+.terrain-meta{flex-wrap:wrap}.terrain-picker{display:flex;align-items:center;gap:6px;max-width:100%}.terrain-picker select{max-width:min(48vw,360px);padding:5px 8px;color:var(--ink);background:#24353e;border:1px solid #52616b;border-radius:4px}.terrain-picker span{white-space:nowrap}
+</style>
+</head>
+<body>
+<header><div><h1>战雷 · 飞行仪表盘</h1></div><nav class="tabs" aria-label="仪表页面"><button data-view="overview" aria-selected="true">主仪表</button><button data-view="flightDetails" aria-selected="false">飞行与发动机</button><button data-view="missionDetails" aria-selected="false">任务与游戏消息</button><button data-view="terrainDetails" aria-selected="false">三维地形</button></nav><div id="status" class="status">等待游戏连接</div></header>
+<main id="overview">
+<section class="panel"><h2>飞行仪表</h2><div class="gauges">
+<canvas id="speed" class="gauge" aria-label="空速表"></canvas><canvas id="attitude" class="gauge" aria-label="姿态球"></canvas><canvas id="altitude" class="gauge" aria-label="高度表"></canvas>
+<canvas id="turn" class="gauge" aria-label="转弯速率表"></canvas><canvas id="heading" class="gauge" aria-label="航向表"></canvas><canvas id="vsi" class="gauge" aria-label="升降速率表"></canvas>
+</div><div class="readouts" id="readouts"></div><div class="weapon-panel" id="weapons"></div></section>
+<section class="panel"><div class="map-heading"><h2 id="mapTitle">飞行地图</h2><button id="mapFollow" aria-pressed="true">飞机自适应</button></div><canvas id="map" class="map" aria-label="战雷游戏地图"></canvas><div class="legend"><span><b style="color:#ffe18b">▲</b> 自机</span><span><b style="color:#62a5ff">●</b> 友军</span><span><b style="color:#ff6868">●</b> 敌军</span><span><b style="color:#91e776">●</b> 小队</span><span><b style="color:#f2eee2">◇</b> 地图任务标记</span></div><div class="map-label"><span id="mapStatus">等待地图</span><span id="position">—</span></div></section>
+</main>
+<main id="flightDetails" class="details" hidden>
+ <section class="panel detail-panel"><h2>飞行与座舱状态</h2><div class="detail-grid" id="flightGrid"></div><h2>机体操纵</h2><div class="detail-grid" id="controlGrid"></div><h2>起落架指示灯</h2><div class="lamp-row" id="gearLamps"><span class="lamp unknown" id="lampDown">放下</span><span class="lamp unknown" id="lampUp">收起</span><span class="lamp unknown" id="lampOff">关闭</span></div><h2>座舱原始指示器</h2><div class="detail-grid" id="indicatorGrid"></div></section>
+ <section class="panel detail-panel"><h2>发动机数据</h2><div id="engines" class="engine-wrap"></div></section>
+</main>
+<main id="missionDetails" class="details" hidden>
+ <section class="panel detail-panel"><h2>游戏任务</h2><div class="detail-grid" id="missionGrid"></div><h2>遥测采样诊断</h2><pre id="diagnostics" class="objective-list">等待采样</pre><h2>任务目标</h2><pre id="objectives" class="objective-list">等待任务数据</pre></section>
+ <section class="panel detail-panel"><h2>游戏事件与消息</h2><p id="messageSummary" class="summary-text">等待游戏消息</p><div class="event-list" id="messages"></div></section>
+</main><main id="terrainDetails" class="terrain-view" hidden><div class="terrain-meta"><div class="terrain-picker"><label for="terrainSelect">地图</label><select id="terrainSelect"><option value="">自动匹配当前对局</option></select><span id="terrainCount">等待目录</span></div><span><strong id="terrainStatus">等待加载</strong></span><button id="terrainBind" title="确认所选模型就是当前对局地图">绑定当前地图</button><button id="terrainReload">刷新模型</button></div><iframe id="terrainFrame" class="terrain-frame" title="三维地形预览" sandbox="allow-scripts"></iframe></main><footer>公制单位 · 空速 km/h · 高度 m · 升降速度 m/s · — 表示无有效数据</footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+let activeView='overview';
+for (const button of document.querySelectorAll('[data-view]')) {
+ button.addEventListener('click',()=>{
+  activeView=button.dataset.view;
+  for(const tab of document.querySelectorAll('[data-view]'))tab.setAttribute('aria-selected',String(tab===button));
+  for(const id of ['overview','flightDetails','missionDetails','terrainDetails'])byId(id).hidden=id!==activeView;
+  renderActiveView();
+  if(activeView==='terrainDetails')refreshTerrain();
+ });
+}
+const gauges = ['speed','attitude','altitude','turn','heading','vsi'];
+const pi = Math.PI, rad = degrees => degrees*pi/180;
+const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+const number = (object,key) => typeof object?.[key] === 'number' && Number.isFinite(object[key]) ? object[key] : null;
+const fmt = (v,d=0) => v===null || !Number.isFinite(v) ? '—' : v.toFixed(d);
+const scale = (v, factor) => v===null ? null : v*factor;
+let telemetry = {}, values = {}, lastHeading = null, lastTime = 0, turnRate = null;
+let mapImage = null, mapKey = null, loadingKey = null;
+let followPlayer = true;
+let mapViewport = {x:250,y:250,visible:500};
+let mapFrame = 0, lastMapTime = 0;
+byId('mapFollow').addEventListener('click',()=>{
+ followPlayer=!followPlayer;
+ byId('mapFollow').textContent=followPlayer?'飞机自适应':'全图';
+ byId('mapFollow').setAttribute('aria-pressed',String(followPlayer));
+ drawMap();
+});
+
+function context(id, size=280){
+  const canvas=byId(id), width=Math.max(1,canvas.clientWidth), height=Math.max(1,canvas.clientHeight);
+  const ratio=Math.min(devicePixelRatio||1,2);
+  const w=Math.round(width*ratio), h=Math.round(height*ratio);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const c=canvas.getContext('2d');
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);const k=Math.min(w,h)/size;c.setTransform(k,0,0,k,(w-k*size)/2,(h-k*size)/2);return c;
+}
+function circle(c,x,y,r,fill,stroke,width=1){c.beginPath();c.arc(x,y,r,0,2*pi);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}}
+function line(c,x1,y1,x2,y2,color,width=1){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();}
+function text(c,s,x,y,size=13,color='#e4e9e6',weight='600'){c.fillStyle=color;c.font=`${weight} ${size}px "Microsoft YaHei", Arial, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(String(s),x,y,250);}
+function polar(angle,r){return [140+Math.sin(rad(angle))*r,140-Math.cos(rad(angle))*r];}
+function bezel(c){
+ const g=c.createRadialGradient(140,140,95,140,140,138);g.addColorStop(0,'#141619');g.addColorStop(.8,'#1d2021');g.addColorStop(.91,'#6e7474');g.addColorStop(.96,'#252a2b');g.addColorStop(1,'#0b0c0c');
+ circle(c,140,140,138,g,'#797d7b',.7);circle(c,140,140,120,'#131719','#101213',3);
+ for(const a of [45,135,225,315]){const [x,y]=polar(a,129);circle(c,x,y,3.7,'#505858','#111',1);line(c,x-2,y-1,x+2,y+1,'#1c2223',1);}
+}
+function ticks(c,min,max,step,major,start,end,label){
+ for(let v=min;v<=max+.0001;v+=step){const angle=start+(v-min)/(max-min)*(end-start), big=Math.abs((v-min)/major-Math.round((v-min)/major))<.001;const [x,y]=polar(angle,111),[x2,y2]=polar(angle,big?96:104);line(c,x,y,x2,y2,'#e3e6df',big?2.2:1);if(big){const [tx,ty]=polar(angle,79);text(c,label(Math.round(v*1000)/1000),tx,ty,14);}}
+}
+function needle(c,angle,length=87,color='#f4efe4',width=4){
+ c.save();c.translate(140,140);c.rotate(rad(angle));c.beginPath();c.moveTo(-width,16);c.lineTo(-width*.65,-length+15);c.lineTo(0,-length);c.lineTo(width*.65,-length+15);c.lineTo(width,16);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle='#0009';c.lineWidth=1;c.stroke();c.restore();
+}
+function hub(c){circle(c,140,140,8,'#252b2d','#b6b8b4',1.3);circle(c,140,140,3,'#9da19c');}
+function readout(c,val,unit){c.fillStyle='#070a0b';c.fillRect(91,186,98,25);c.strokeStyle='#455052';c.strokeRect(91,186,98,25);c.fillStyle='#eedeb0';c.font='700 19px Consolas, monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(String(val),140,198,90);text(c,unit,140,222,10,'#aab8b9');}
+function unavailable(c){text(c,'无数据',140,240,10,'#d3a35e');}
+function drawSpeed(){const c=context('speed');bezel(c);const range=values.ias>1200?2400:1200;ticks(c,0,range,range/60,range/12,-140,140,v=>String(v));text(c,'指示空速',140,104,14);text(c,'千米/小时',140,120,11);if(values.ias!==null){needle(c,-140+clamp(values.ias,0,range)/range*280);hub(c);}else unavailable(c);readout(c,fmt(values.ias),'km/h');}
+function drawAltitude(){const c=context('altitude');bezel(c);ticks(c,0,10,.2,1,0,360,v=>Math.round(v)===10?'':String(Math.round(v)));text(c,'高度表',140,105,12);text(c,'米',140,121,10);if(values.alt!==null){needle(c,values.alt/10000*360,66,'#a6b6be',5);needle(c,values.alt/1000*360,99);hub(c);}else unavailable(c);readout(c,values.alt===null?'—':String(Math.round(values.alt)),'m');}
+function drawVsi(){const c=context('vsi');bezel(c);const range=Math.abs(values.vsi)>50?200:50;ticks(c,-range,range,range/10,range/5,-225,45,v=>String(Math.abs(v)));text(c,'升降速度',140,105,13);text(c,'上升',140,67,10,'#aab8b9');text(c,'下降',140,169,10,'#aab8b9');if(values.vsi!==null){needle(c,-90+clamp(values.vsi,-range,range)/range*135);hub(c);}else unavailable(c);readout(c,fmt(values.vsi,1),'m/s');}
+function drawTurn(){const c=context('turn');bezel(c);ticks(c,-6,6,1,3,-95,95,v=>String(Math.abs(v)));text(c,'转弯速率',140,103,13);text(c,'左             右',140,120,12);if(values.turn!==null){needle(c,clamp(values.turn,-6,6)/6*95,90);hub(c);}else unavailable(c);readout(c,fmt(values.turn,1),'°/s');}
+function drawHeading(){const c=context('heading');bezel(c);const hdg=values.heading;
+ if(hdg!==null){for(let a=0;a<360;a+=5){const rotation=a-hdg;const [x,y]=polar(rotation,110),big=a%30===0,[x2,y2]=polar(rotation,big?94:104);line(c,x,y,x2,y2,'#e5e7e2',big?2:1);if(big){const [tx,ty]=polar(rotation,77);text(c,({0:'北',90:'东',180:'南',270:'西'})[a]||String(a/10),tx,ty,14);}}}else unavailable(c);
+ c.fillStyle='#e9b75d';c.beginPath();c.moveTo(140,24);c.lineTo(133,39);c.lineTo(147,39);c.fill();line(c,140,107,140,169,'#ede8db',4);line(c,112,145,168,145,'#ede8db',4);line(c,128,162,152,162,'#ede8db',3);readout(c,hdg===null?'—':String(Math.round(hdg)%360).padStart(3,'0')+'°','航向');}
+function drawAttitude(){const c=context('attitude');bezel(c);
+ const pitch=values.pitch,roll=values.roll;
+ c.save();c.beginPath();c.arc(140,140,116,0,2*pi);c.clip();
+ if(pitch!==null&&roll!==null){c.save();c.translate(140,140);c.rotate(rad(-roll));const y=clamp(pitch,-90,90)*2.8;
+ const sky=c.createLinearGradient(0,-220,0,y);sky.addColorStop(0,'#164267');sky.addColorStop(1,'#3d83b2');c.fillStyle=sky;c.fillRect(-450,-450,900,450+y);const ground=c.createLinearGradient(0,y,0,260);ground.addColorStop(0,'#9c7145');ground.addColorStop(1,'#423225');c.fillStyle=ground;c.fillRect(-450,y,900,500);line(c,-450,y,450,y,'#f5efdf',2.5);
+ for(let p=-80;p<=80;p+=5){if(!p)continue;let yy=y-p*2.8,w=p%10===0?24:12;line(c,-w,yy,w,yy,'#f0f0e6',1.5);if(p%10===0){text(c,String(Math.abs(p)),-w-14,yy,10);text(c,String(Math.abs(p)),w+14,yy,10);}}c.restore();}else{text(c,'无姿态数据',140,115,11,'#d3a35e');}
+ c.restore();for(const a of [-60,-45,-30,-20,-10,0,10,20,30,45,60]){const [x,y]=polar(a,114),[x2,y2]=polar(a,a%30===0?101:107);line(c,x,y,x2,y2,'#f0f0e6',2);}
+ if(roll!==null){const [x,y]=polar(roll,96);c.save();c.translate(x,y);c.rotate(rad(roll));c.fillStyle='#f8e3b2';c.beginPath();c.moveTo(0,-7);c.lineTo(-6,4);c.lineTo(6,4);c.fill();c.restore();}
+ line(c,78,140,119,140,'#181717',7);line(c,161,140,202,140,'#181717',7);line(c,78,140,119,140,'#f7ce6a',3.5);line(c,161,140,202,140,'#f7ce6a',3.5);circle(c,140,140,4,'#f7ce6a','#151719',1.5);text(c,'俯仰 '+fmt(pitch,1)+'°  横滚 '+fmt(roll,1)+'°',140,228,12,'#f4e6d1');}
+function objectColor(obj){
+ const c=obj['color[]'];
+ if(Array.isArray(c)&&c.length>=3&&c.slice(0,3).every(Number.isFinite)){
+  if(c[0]>c[1]*1.5&&c[0]>c[2]*1.5)return '#ff6868';
+  if(c[2]>c[0]*1.5)return '#62a5ff';
+  if(c[1]>c[0]*1.5&&c[1]>c[2]*1.5)return '#91e776';
+ }
+ return typeof obj.color==='string'&&/^#[0-9a-f]{6}$/i.test(obj.color)?obj.color:'#f2eee2';
+}
+function drawGameObject(c,obj,zoom=1){
+ if(!obj||obj.icon==='Player')return;
+ const color=objectColor(obj);
+ if([obj.sx,obj.sy,obj.ex,obj.ey].every(Number.isFinite)){
+   line(c,obj.sx*500,obj.sy*500,obj.ex*500,obj.ey*500,'#101719',6/zoom);
+   line(c,obj.sx*500,obj.sy*500,obj.ex*500,obj.ey*500,color,3/zoom);return;
+ }
+ if(!Number.isFinite(obj.x)||!Number.isFinite(obj.y)||obj.x<0||obj.x>1||obj.y<0||obj.y>1)return;
+ const x=obj.x*500,y=obj.y*500;
+ const type=String(obj.type??'').toLowerCase(),icon=String(obj.icon??'');
+ const mission=/zone|point|mission|objective|base|bombing|capture/i.test(type+' '+icon);
+ c.save();c.translate(x,y);c.scale(1/zoom,1/zoom);c.fillStyle=color;c.strokeStyle='#14191c';c.lineWidth=1.4;
+ if(mission){c.beginPath();c.moveTo(0,-7);c.lineTo(7,0);c.lineTo(0,7);c.lineTo(-7,0);c.closePath();c.fill();c.stroke();}
+ else if(type==='aircraft'){c.rotate(Math.atan2(obj.dx||0,-(obj.dy||0)));c.beginPath();c.moveTo(0,-7);c.lineTo(5,5);c.lineTo(0,2);c.lineTo(-5,5);c.closePath();c.fill();c.stroke();}
+ else {circle(c,0,0,4,color,'#14191c',1.2);}
+ c.restore();
+}
+function advanceMapViewport(current, points, elapsed){
+ const alpha=1-Math.exp(-Math.max(0,elapsed)/150);
+ if(!points.length){return {x:250,y:250,visible:500,animating:false};}
+ const xs=points.map(p=>p.x*500),ys=points.map(p=>p.y*500);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const span=Math.max(maxX-minX,maxY-minY);
+ const targetVisible=Math.max(62.5,span*1.25+20);
+ const targetX=(minX+maxX)/2,targetY=(minY+maxY)/2;
+ // Reserve sixteen screen-space pixels around each marker.
+ const requiredVisible=span/(1-32/500);
+ const visible=Math.max(requiredVisible,current.visible+(targetVisible-current.visible)*alpha);
+ const innerHalf=visible*(0.5-16/500);
+ const constrain=(value,low,high)=>clamp(value,high-innerHalf,low+innerHalf);
+ const x=constrain(current.x+(targetX-current.x)*alpha,minX,maxX);
+ const y=constrain(current.y+(targetY-current.y)*alpha,minY,maxY);
+ const animating=Math.abs(visible-targetVisible)>.15||Math.abs(x-targetX)>.15||Math.abs(y-targetY)>.15;
+ return {x,y,visible,animating};
+}
+function drawMap(){
+ const c=context('map',500);
+ c.fillStyle='#121b20';c.fillRect(0,0,500,500);
+ const info=telemetry.map_info, player=telemetry.player;
+ const validPosition=obj=>obj&&Number.isFinite(obj.x)&&Number.isFinite(obj.y)&&obj.x>=0&&obj.x<=1&&obj.y>=0&&obj.y<=1;
+ const hasPlayer=info?.valid&&validPosition(player);
+ const aircraft=(Array.isArray(telemetry.map_objects)?telemetry.map_objects:[]).filter(obj=>obj?.type==='aircraft'&&validPosition(obj));
+ if(hasPlayer)aircraft.push(player);
+ const now=performance.now(),elapsed=lastMapTime?Math.min(100,now-lastMapTime):16;
+ lastMapTime=now;
+ mapViewport=advanceMapViewport(mapViewport,info?.valid&&followPlayer?aircraft:[],elapsed);
+ const zoom=500/mapViewport.visible;
+ const offsetX=mapViewport.x-mapViewport.visible/2;
+ const offsetY=mapViewport.y-mapViewport.visible/2;
+ if(mapViewport.animating&&!mapFrame&&activeView==='overview')mapFrame=requestAnimationFrame(()=>{mapFrame=0;drawMap();});
+ c.save();c.beginPath();c.rect(0,0,500,500);c.clip();
+ c.scale(zoom,zoom);c.translate(-offsetX,-offsetY);
+ if(mapImage)c.drawImage(mapImage,0,0,500,500);
+ if(info?.valid){
+  const size=info.grid_size,steps=info.grid_steps;
+  if(Array.isArray(size)&&Array.isArray(steps)&&size[0]>0&&size[1]>0&&steps[0]>0&&steps[1]>0){
+   for(let x=steps[0]/size[0];x<1&&x>0&&steps[0]/size[0]>=.005;x+=steps[0]/size[0])line(c,x*500,0,x*500,500,'#ffffff35',1/zoom);
+   for(let y=steps[1]/size[1];y<1&&y>0&&steps[1]/size[1]>=.005;y+=steps[1]/size[1])line(c,0,y*500,500,y*500,'#ffffff35',1/zoom);
+  }
+  for(const obj of Array.isArray(telemetry.map_objects)?telemetry.map_objects:[])drawGameObject(c,obj,zoom);
+ }
+ c.restore();
+ if(!mapImage)text(c,'等待游戏地图',250,250,16,'#9cabb0');
+ if(hasPlayer){
+  const x=(player.x*500-offsetX)*zoom,y=(player.y*500-offsetY)*zoom,angle=Math.atan2(player.dx||0,-(player.dy||0));
+  circle(c,x,y,12,'#172c3a88','#f3d470',1.5);
+  c.save();c.translate(x,y);c.rotate(angle);c.beginPath();c.moveTo(0,-12);c.lineTo(-8,9);c.lineTo(0,5);c.lineTo(8,9);c.closePath();c.fillStyle='#ffe18b';c.fill();c.strokeStyle='#181d20';c.lineWidth=1;c.stroke();c.restore();
+  byId('position').textContent=`自机 ${player.x.toFixed(3)} / ${player.y.toFixed(3)}`;
+ }else byId('position').textContent='—';
+ byId('mapStatus').textContent=info?.valid?(followPlayer&&aircraft.length?'飞机自适应 · '+zoom.toFixed(1)+'×':'游戏地图 · 全图'):'等待地图';
+}
+const readoutSpec=[['真空速','km/h','tas'],['马赫数','','mach'],['过载','G','g'],['燃油','kg','fuel'],['发动机转速','r/min','rpm'],['节流阀','%','throttle'],['油温','°C','oil'],['迎角','°','aoa']];
+for(const [label,unit,key] of readoutSpec){const div=document.createElement('div');div.className='readout';div.innerHTML=`<label>${label}</label><strong id="r-${key}">—</strong><small>${unit}</small>`;byId('readouts').append(div);}
+const weaponSpec=[['机枪状态','gun'],['弹药计数','ammo'],['导弹数量','missile'],['锁定状态','lock']];
+for(const [label,key] of weaponSpec){const div=document.createElement('div');div.className='readout';div.innerHTML=`<label>${label}</label><strong id="w-${key}">—</strong>`;byId('weapons').append(div);}
+function updateWeapons(ind){
+ // The cockpit API exposes aircraft-specific counters. A negative counter is invalid.
+ const counts=Object.entries(ind).filter(([k,v])=>/^ammo_counter\d+$/i.test(k)&&Number.isFinite(v)&&v>=0).sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true}));
+ const ammo=counts.length?counts.map(([,v])=>Math.round(v)).join('/'):'未提供';
+ const read=byId('w-ammo');read.textContent=ammo;read.title=counts.map(([k,v])=>`${k}：${Math.round(v)}`).join('，');
+ byId('w-gun').textContent='未提供';
+ byId('w-missile').textContent='未提供';
+ byId('w-lock').textContent='未提供';
+}
+const flightSpec=[
+ ['指示空速','IAS, km/h','km/h',0],['真空速','TAS, km/h','km/h',0],['气压高度','H, m','m',0],['升降速度','Vy, m/s','m/s',1],
+ ['马赫数','M','',2],['迎角','AoA, deg','°',1],['侧滑角','AoS, deg','°',1],['垂直过载','Ny','G',2],['滚转角速度','Wx, deg/s','°/s',1],
+ ['剩余燃油','Mfuel, kg','kg',0],['燃油基准容量','Mfuel0, kg','kg',0]
+];
+const controlSpec=[['副翼','aileron, %','%',0],['升降舵','elevator, %','%',0],['方向舵','rudder, %','%',0],['襟翼','flaps, %','%',0],['起落架','gear, %','%',0],['减速板','airbrake, %','%',0]];
+const indicatorSpec=[['无线电高度仪表','radio_altitude','原始仪表值',0],['高度仪表粗针','altitude_hour','原始仪表值',1],['高度仪表细针','altitude_min','原始仪表值',1],['高度仪表万位','altitude_10k','原始仪表值',1],['空速仪表','speed','原始仪表值',1],['升降指示','vario','原始仪表值',1],['侧滑指示','bank','原始仪表值',2],['转弯指示','turn','原始仪表值',3],['襟翼指示','flaps_indicator','原始仪表值',2],['迎角指示','aoa_indexer1','原始仪表值',2]];
+const engineSpec=[['油门','throttle','%'],['转速','RPM','r/min'],['功率','power','hp'],['进气压力','manifold pressure','atm'],['机油温度','oil temp','℃'],['推力','thrust','kgf'],['效率','efficiency','%'],['混合比','mixture','%'],['散热器','radiator','%'],['增压器档位','compressor stage',''],['螺旋桨桨距','pitch','°'],['点火磁电机','magneto','']];
+function detailItem(label,unit){const el=document.createElement('div');el.className='detail-item';const l=document.createElement('label');l.textContent=label;const value=document.createElement('strong');value.textContent='—';const u=document.createElement('small');u.textContent=unit;el.append(l,value,u);return {el,value};}
+function makeDetailGrid(id,spec){const fields={};for(const [label,key,unit]of spec){const item=detailItem(label,unit);byId(id).append(item.el);fields[key]=item.value;}return fields;}
+function setDetailFields(fields,spec,source){for(const [,key,,digits]of spec)fields[key].textContent=fmt(number(source,key),digits);}
+const flightFields=makeDetailGrid('flightGrid',flightSpec);const controlFields=makeDetailGrid('controlGrid',controlSpec);const indicatorFields=makeDetailGrid('indicatorGrid',indicatorSpec);
+const fuelItem=detailItem('燃油比例','%');byId('flightGrid').append(fuelItem.el);
+const clockItem=detailItem('座舱时钟','');byId('indicatorGrid').append(clockItem.el);
+const weaponItem=detailItem('游戏武器指示器','原始仪表值');byId('indicatorGrid').append(weaponItem.el);
+const counterItem=detailItem('游戏弹药计数器','原始计数值');byId('indicatorGrid').append(counterItem.el);
+let engineSignature='',engineFields=[];
+function updateEngines(state){
+ const engines=new Map();
+ for(const key of Object.keys(state)){for(const [label,base,unit]of engineSpec){const match=key.match(new RegExp('^'+base+' (\\d+)(?:, .+)?$'));if(!match)continue;const n=Number(match[1]);if(!engines.has(n))engines.set(n,[]);engines.get(n).push([label,key,unit]);}}
+ const grouped=[...engines.entries()].sort((a,b)=>a[0]-b[0]);const signature=JSON.stringify(grouped);
+ if(signature!==engineSignature){engineSignature=signature;engineFields=[];byId('engines').replaceChildren();if(!grouped.length)byId('engines').textContent='等待发动机数据';for(const [number,fields]of grouped){const card=document.createElement('div');card.className='engine-card';const title=document.createElement('h3');title.textContent=`发动机 ${number}`;const grid=document.createElement('div');grid.className='detail-grid';card.append(title,grid);for(const [label,key,unit]of fields){const item=detailItem(label,unit);grid.append(item.el);engineFields.push([key,item.value]);}byId('engines').append(card);}}
+ for(const [key,element]of engineFields)element.textContent=fmt(number(state,key),key.includes('pressure')?2:key.includes('temp')?1:0);
+}
+function updateFlightDetails(){
+ const state=telemetry.state?.valid?telemetry.state:{},ind=telemetry.indicators?.valid&&telemetry.indicators.army==='air'?telemetry.indicators:{};
+ setDetailFields(flightFields,flightSpec,state);setDetailFields(controlFields,controlSpec,state);setDetailFields(indicatorFields,indicatorSpec,ind);
+ const fuel=number(state,'Mfuel, kg'),capacity=number(state,'Mfuel0, kg');fuelItem.value.textContent=fuel!==null&&capacity>0?fmt(fuel/capacity*100,1):'—';
+ for(const [id,key]of [['lampDown','gear_lamp_down'],['lampUp','gear_lamp_up'],['lampOff','gear_lamp_off']]){const value=number(ind,key);const el=byId(id);el.classList.toggle('unknown',value===null);el.classList.toggle('on',value!==null&&value>0.5);}
+ const hour=number(ind,'clock_hour'),minute=number(ind,'clock_min'),second=number(ind,'clock_sec');clockItem.value.textContent=hour===null||minute===null?'—':[Math.floor(hour),Math.floor(minute),second===null?null:Math.floor(second)].filter(v=>v!==null).map(v=>String(v).padStart(2,'0')).join(':');
+ const weapon=Object.entries(ind).filter(([key,value])=>/^weapon\d+$/.test(key)&&Number.isFinite(value));weaponItem.value.textContent=weapon.length?weapon.map(([key,value])=>`${key.slice(6)}: ${fmt(value,2)}`).join(' / '):'—';
+ const ammo=Object.entries(ind).filter(([key,value])=>/^ammo_counter\d+$/.test(key)&&Number.isFinite(value)&&value>=0);counterItem.value.textContent=ammo.length?ammo.map(([key,value])=>`${key.slice(12)}: ${Math.round(value)}`).join(' / '):'—';
+ updateEngines(state);
+}
+const missionItem=detailItem('对局状态','');byId('missionGrid').append(missionItem.el);
+const mapNameItem=detailItem('地图名称','');byId('missionGrid').append(mapNameItem.el);
+ const mapItem=detailItem('地图编号','');byId('missionGrid').append(mapItem.el);
+const gridItem=detailItem('网格尺寸','m');byId('missionGrid').append(gridItem.el);
+const mapSizeItem=detailItem('地图尺寸','m');byId('missionGrid').append(mapSizeItem.el);
+let messageStamp=-1,missionStamp=-1;
+function updateMissionDetails(){
+ const mission=telemetry.mission,info=telemetry.map_info;
+ missionItem.value.textContent=({running:'进行中',finished:'已结束',waiting:'等待中'})[mission?.status]??mission?.status??'—';
+ mapNameItem.value.textContent=telemetry.map_identity?.name??(telemetry.map_identity?.catalog_status==='pending'?'正在自动收录':telemetry.map_identity?.sha256?'待识别地图':'—');
+ mapNameItem.value.title=telemetry.map_identity?.sha256??'';
+ const sourceLabels={state:'飞行状态',indicators:'座舱仪表',map_info:'地图信息',map_objects:'地图对象',mission:'任务',hud:'消息'};
+ byId('diagnostics').textContent=Object.entries(telemetry.diagnostics??{}).map(([key,d])=>`${sourceLabels[key]??key} · 目标 ${d.target_ms}ms / 实测 ${d.interval_ms??'—'}ms / 延迟 ${d.latency_ms??'—'}ms / 年龄 ${d.age_ms??'—'}ms / 失败 ${d.errors}`).join('\n')||'等待采样';
+ mapItem.value.textContent=info?.valid?String(info.map_generation??'—'):'—';
+ gridItem.value.textContent=info?.valid&&Array.isArray(info.grid_steps)?info.grid_steps.map(Math.round).join(' × '):'—';
+ mapSizeItem.value.textContent=info?.valid&&Array.isArray(info.grid_size)?info.grid_size.map(Math.round).join(' × '):'—';
+ const nextMission=telemetry.timestamps?.mission??0;if(nextMission!==missionStamp){missionStamp=nextMission;byId('objectives').textContent=mission?.objectives!=null?JSON.stringify(mission.objectives,null,2):mission?'当前没有任务目标数据':'等待任务数据';}
+ const next=telemetry.timestamps?.hud??0;if(next===messageStamp)return;messageStamp=next;const hud=telemetry.hud;const events=Array.isArray(hud?.events)?hud.events:[],damage=Array.isArray(hud?.damage)?hud.damage:[];
+ byId('messageSummary').textContent=hud?`最近游戏消息 ${events.length+damage.length} 条`:'等待游戏消息';
+ const items=[...events,...damage].filter(v=>v&&typeof v==='object').sort((a,b)=>(Number(b.time)||0)-(Number(a.time)||0)).slice(0,20);const list=byId('messages');list.replaceChildren();
+ for(const item of items){const el=document.createElement('div');el.className='event-item';el.textContent=[item.sender,item.msg??item.message].filter(v=>typeof v==='string'&&v.length>0).join(' · ')||'游戏事件';list.append(el);}
+}
+function renderActiveView(){if(activeView==='overview')drawAll();else if(activeView==='flightDetails')updateFlightDetails();else if(activeView==='missionDetails')updateMissionDetails();}
+let terrainVersion=null,terrainChecking=false,terrainSelection='',terrainListSignature='',terrainListAt=0,terrainLiveDigest=null,terrainPendingDigest=null,terrainLoading=false,terrainCameraMode='auto';
+ async function loadTerrainModels(force=false){
+  if(!force&&Date.now()-terrainListAt<5000)return;
+  terrainListAt=Date.now();
+  try{
+   const response=await fetch('/api/terrain-models',{cache:'no-store'});
+   if(!response.ok)throw new Error('目录暂不可用');
+   const data=await response.json();
+   byId('terrainCount').textContent=`已导出 ${data.ready} 张${data.failed?` · 待处理 ${data.failed}`:''}`;
+   const signature=JSON.stringify(data.models);
+   if(signature!==terrainListSignature){
+    terrainListSignature=signature;
+    const select=byId('terrainSelect');select.replaceChildren(new Option('自动匹配当前对局',''));
+    for(const model of data.models)select.add(new Option(`${model.name} · ${model.faces.toLocaleString()} 面`,model.id));
+    select.value=terrainSelection;
+   }
+  }catch{byId('terrainCount').textContent='等待地图目录';}
+ }
+ async function refreshTerrain(force=false){
+  if(terrainChecking)return;
+  terrainChecking=true;
+  const selection=terrainSelection;
+  try{
+   await loadTerrainModels(force);
+   const query=selection?'?model='+encodeURIComponent(selection):'';
+   const response=await fetch('/api/terrain-version'+query,{cache:'no-store'});
+   if(!response.ok)throw new Error('服务不可用');
+   const info=await response.json();
+   if(selection!==terrainSelection)return;
+   const sourceLabel={sample:'示例地形',manual:'手动模型',matched:'地图匹配模型',selected:'地图库'}[info.source]??'模型';
+   byId('terrainStatus').textContent=info.map?.catalog_status==='pending'&&!selection?'当前地图自动收录中，等待识别或对局回放':`${sourceLabel} · ${info.name}${info.error?' · 加载异常':''}`;
+   byId('terrainStatus').title=info.error||'';
+   const liveDigest=info.source==='matched'?info.map?.sha256??null:null;
+   const key=selection+':'+info.version;
+   if(force||terrainVersion!==key){terrainVersion=key;terrainLiveDigest=null;terrainPendingDigest=liveDigest;terrainLoading=true;byId('terrainFrame').src='/terrain-preview?model='+encodeURIComponent(selection)+'&v='+encodeURIComponent(info.version)+'&camera='+encodeURIComponent(terrainCameraMode)+'&t='+Date.now();}else if(!terrainLoading){terrainLiveDigest=liveDigest;postTerrainFlight();}
+  }catch{byId('terrainStatus').textContent='等待三维预览服务';}
+  finally{terrainChecking=false;if(selection!==terrainSelection&&activeView==='terrainDetails')refreshTerrain(true);}
+ }
+ function buildTerrainFlight(){
+  const map=telemetry.map_info,digest=telemetry.map_identity?.sha256;
+  const invalid={type:'dashboard-flight',valid:false,planes:[],markers:[]};
+  if(!terrainLiveDigest||terrainLiveDigest!==digest||!map?.valid||!Array.isArray(map.map_min)||!Array.isArray(map.map_max))return invalid;
+  const bounds=[...map.map_min,...map.map_max];if(bounds.length!==4||!bounds.every(Number.isFinite))return invalid;
+  const [xmin,zmin,xmax,zmax]=bounds;
+  if(xmax<=xmin||zmax<=zmin)return invalid;
+  const inBounds=(x,y)=>[x,y].every(Number.isFinite)&&x>=0&&x<=1&&y>=0&&y<=1;
+  const world=(x,y)=>({x:xmin+x*(xmax-xmin),z:zmax-y*(zmax-zmin)});
+  const planes=[],markers=[];
+  for(const obj of Array.isArray(telemetry.map_objects)?telemetry.map_objects:[]){
+   if(!obj||typeof obj!=='object')continue;
+   const player=obj.icon==='Player',color=objectColor(obj);
+   if(player||obj.type==='aircraft'){
+    if(!inBounds(obj.x,obj.y))continue;
+    const heading=Number.isFinite(obj.dx)&&Number.isFinite(obj.dy)?(Math.atan2(obj.dx,-obj.dy)*180/Math.PI+360)%360:null;
+    planes.push({...world(obj.x,obj.y),heading:player?(values.heading??heading):heading,player,color,altitude:player?values.alt:null,pitch:player?values.pitch:null,roll:player?values.roll:null});
+    continue;
+   }
+   const type=String(obj.type??''),icon=String(obj.icon??'');
+   if([obj.sx,obj.sy,obj.ex,obj.ey].every(Number.isFinite)){
+    if(!inBounds(obj.sx,obj.sy)||!inBounds(obj.ex,obj.ey))continue;
+    markers.push({kind:'segment',type,icon,color,start:world(obj.sx,obj.sy),end:world(obj.ex,obj.ey)});
+   }else if(inBounds(obj.x,obj.y)){
+    const kind=/zone|point|mission|objective|base|bombing|capture/i.test(type+' '+icon)?'mission':'point';
+    markers.push({kind,type,icon,color,...world(obj.x,obj.y)});
+   }
+  }
+  return {type:'dashboard-flight',valid:true,planes,markers};
+ }
+ function postTerrainFlight(){
+  if(activeView!=='terrainDetails')return;
+  byId('terrainFrame').contentWindow?.postMessage(buildTerrainFlight(),'*');
+ }
+ window.addEventListener('message',event=>{if(event.source===byId('terrainFrame').contentWindow&&event.data?.type==='dashboard-camera-mode'&&['auto','follow','manual'].includes(event.data.mode))terrainCameraMode=event.data.mode;});
+ byId('terrainFrame').addEventListener('load',()=>{terrainLoading=false;terrainLiveDigest=terrainPendingDigest;postTerrainFlight();});
+ byId('terrainSelect').addEventListener('change',()=>{terrainSelection=byId('terrainSelect').value;terrainVersion=null;terrainLiveDigest=null;terrainPendingDigest=null;postTerrainFlight();refreshTerrain(true);});
+ byId('terrainBind').addEventListener('click',async()=>{
+  const digest=telemetry.map_identity?.sha256;
+  if(!digest||!terrainSelection){byId('terrainStatus').textContent='请先选择当前对局对应地图';return;}
+  try{
+   const response=await fetch('/api/terrain-bind',{method:'POST',headers:{'Content-Type':'application/json','X-Dashboard-Action':'bind-map'},body:JSON.stringify({sha256:digest,model:terrainSelection})});
+   if(!response.ok)throw new Error('bind failed');
+   terrainSelection='';byId('terrainSelect').value='';terrainVersion=null;terrainLiveDigest=null;byId('terrainStatus').textContent='地图已绑定，等待自动匹配';refreshTerrain(true);
+  }catch{byId('terrainStatus').textContent='地图绑定失败，请确认当前对局未切换';}
+ });
+ byId('terrainReload').addEventListener('click',()=>refreshTerrain(true));
+ setInterval(()=>{if(activeView==='terrainDetails')refreshTerrain();},1000);
+ function update(data){telemetry=data;const state=data.state?.valid?data.state:{}, ind=data.indicators?.valid&&data.indicators.army==='air'?data.indicators:{};const headingRaw=number(ind,'compass')??number(ind,'compass1')??number(ind,'compass2');const heading=headingRaw===null?null:((headingRaw%360)+360)%360;const now=data.timestamps?.indicators??0;
+ if(heading===null){turnRate=null;lastHeading=null;lastTime=0;}else if(now!==lastTime){if(lastHeading!==null&&now>lastTime&&now-lastTime<2){const delta=((heading-lastHeading+540)%360)-180;const rate=delta/(now-lastTime);turnRate=turnRate===null?rate:.5*turnRate+.5*rate;}else turnRate=null;lastHeading=heading;lastTime=now;}
+ values={ias:number(state,'IAS, km/h'),alt:number(state,'H, m'),vsi:number(state,'Vy, m/s'),heading,turn:turnRate,pitch:scale(number(ind,'aviahorizon_pitch'),-1),roll:scale(number(ind,'aviahorizon_roll'),-1),tas:number(state,'TAS, km/h'),mach:number(state,'M'),g:number(state,'Ny'),fuel:number(state,'Mfuel, kg'),rpm:number(state,'RPM 1'),throttle:number(state,'throttle 1, %'),oil:number(state,'oil temp 1, C'),aoa:number(state,'AoA, deg')};
+ updateWeapons(ind);
+ const active=!!(data.state?.valid&&data.indicators?.army==='air');const inMatch=data.map_info?.valid===true||data.mission?.status==='running';byId('status').classList.toggle('live',active&&inMatch);byId('status').textContent=data.source_error&&!data.online?'游戏 8111 关闭连接 · 正在重试':inMatch?(active?'对局中 · '+(ind.type||'飞机'):'对局中 · 等待飞行数据'):data.online?'游戏已连接 · 等待对局':'等待游戏连接';if(data.streamDisconnected){byId('status').textContent='仪表盘连接中断 · 正在重连';}else if(data.online&&data.diagnostics?.state?.age_ms>1500){byId('status').classList.remove('live');byId('status').textContent='飞行数据延迟 · '+Math.round(data.diagnostics.state.age_ms)+'ms';}byId('status').title=data.source_error||'';
+ for(const [,,key] of readoutSpec)byId('r-'+key).textContent=fmt(values[key],['mach','g','aoa'].includes(key)?2:0);
+ const identity=data.map_identity;
+  byId('mapTitle').textContent=identity?.name??(identity?.catalog_status==='pending'?'飞行地图 · 自动收录中':identity?.sha256?'飞行地图 · 待识别':'飞行地图');
+  byId('mapTitle').title=identity?.sha256??'';
+  const key=data.map_info?.valid?identity?.sha256??null:null;
+ if(key!==mapKey){mapImage=null;mapKey=key;}if(key!==null&&!mapImage&&loadingKey!==key){loadingKey=key;const img=new Image();img.onload=()=>{if(mapKey===key)mapImage=img;if(loadingKey===key)loadingKey=null;if(activeView==='overview')drawMap();};img.onerror=()=>{if(loadingKey===key)loadingKey=null;};img.src='/api/map?g='+encodeURIComponent(key)+'&t='+Date.now();}
+ renderActiveView();postTerrainFlight();}
+function drawAll(){drawSpeed();drawAttitude();drawAltitude();drawTurn();drawHeading();drawVsi();drawMap();}
+let pendingData=null,frame=0;
+function enqueue(data){pendingData=data;if(!frame)frame=requestAnimationFrame(()=>{frame=0;const latest=pendingData;pendingData=null;update(latest);});}
+const stream=new EventSource('/api/events');
+stream.onmessage=event=>{try{enqueue(JSON.parse(event.data));}catch{}};
+stream.onerror=()=>enqueue({online:false});
+window.addEventListener('resize',renderActiveView);update({online:false});
+</script>
+</body></html>
